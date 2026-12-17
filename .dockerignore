@@ -1,0 +1,11 @@
+.git
+.next
+.eval-build
+node_modules
+out
+coverage
+.env*
+data/state.json
+data/state.json.*
+*.tsbuildinfo
+tidewell-data-pack.zip

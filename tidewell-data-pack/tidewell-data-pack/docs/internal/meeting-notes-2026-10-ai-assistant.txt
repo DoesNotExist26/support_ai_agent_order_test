@@ -1,0 +1,11 @@
+Meeting notes: AI assistant for the website
+Date: 7 October 2026
+Present: Marta, Grace, Lena (office)
+
+- Lena spends about 3 hours a day on the phone with the same questions: price, area, order status.
+- Marta wants the assistant to handle these and to take bookings.
+- Grace is worried it will promise things we cannot do. Marta: it must hand over to Lena when unsure.
+- Refunds: Marta is fine with the assistant approving small ones under the normal support limit. Bigger ones come to her.
+- Lena wants to see every chat and every handover in one place. Does not want another inbox.
+- Open: how do we know it is giving right answers? Marta to ask the developers.
+- Budget not discussed.

@@ -1,0 +1,64 @@
+# Full stack: Next.js frontend + LangGraph FastAPI backend
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tidewell
+      POSTGRES_USER: tidewell
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - tidewell-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tidewell -d tidewell"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      STAFF_USERNAME: ${STAFF_USERNAME:-lena}
+      STAFF_PASSWORD: ${STAFF_PASSWORD:?Set STAFF_PASSWORD for production}
+      REQUIRE_STAFF_AUTH: "true"
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      DATABASE_URL: postgresql://tidewell:${POSTGRES_PASSWORD}@postgres:5432/tidewell
+    volumes:
+      - tidewell-backend-data:/app/data
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      AGENT_BACKEND_URL: http://backend:8000
+      STAFF_USERNAME: ${STAFF_USERNAME:-lena}
+      STAFF_PASSWORD: ${STAFF_PASSWORD:?Set STAFF_PASSWORD for production}
+    ports:
+      - "${TIDEWELL_PORT:-3000}:3000"
+
+volumes:
+  tidewell-postgres-data:
+  tidewell-backend-data:
